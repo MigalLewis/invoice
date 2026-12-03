@@ -16,6 +16,8 @@ import { TagOptionsService } from '../../services/tag-options.service';
 import { ExpenseTagEditorComponent } from '../expense-tag-editor/expense-tag-editor.component';
 import { FinanceTagPickerComponent } from '../finance-tag-picker/finance-tag-picker.component';
 import { effectiveFinanceTagKeys, matchesFinanceTags } from '../../utils/finance-tag-filter';
+import { Supplier } from '../../models/supplier.model';
+import { SupplierService } from '../../services/supplier.service';
 
 @Component({
   selector: 'app-expenses',
@@ -31,6 +33,7 @@ export class ExpensesComponent {
   private readonly db = inject(Firestore);
   private readonly currencyService = inject(CurrencyService);
   private readonly tagOptionsService = inject(TagOptionsService);
+  private readonly supplierService = inject(SupplierService);
 
   // Provided by parent
   companyId = input<string>('');
@@ -91,6 +94,15 @@ export class ExpensesComponent {
 
   // Clients dropdown (optional link)
   clients = this.clientsService.clients$();
+
+  suppliers = toSignal(
+    toObservable(this.companyId).pipe(
+      switchMap(companyId => companyId.trim()
+        ? this.supplierService.list(companyId)
+        : of([] as Supplier[]))
+    ),
+    { initialValue: [] as Supplier[] }
+  );
 
   // Expenses list for selected month
   private readonly loadedExpenses = toSignal(
@@ -197,11 +209,6 @@ export class ExpensesComponent {
 
   formatCurrency(value: number) {
     return this.currencyService.format(value, this.currency());
-  }
-
-  projectName(projectId?: string | null): string {
-    if (!projectId) return '—';
-    return this.projects().find(project => project.id === projectId)?.name || 'Unknown project';
   }
 
   pad2(n: number) {
