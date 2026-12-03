@@ -10,3 +10,14 @@
     max-width: none;
     box-sizing: border-box;
 }
+
+.category-select {
+    color-scheme: light;
+    color: var(--ink, #172033);
+    background-color: var(--surface, #fff);
+}
+
+.category-select option {
+    color: #172033;
+    background-color: #fff;
+}
